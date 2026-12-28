@@ -62,7 +62,7 @@ public class SessionService extends Service {
 
   void ping() {
     try {
-      Process p = Runtime.getRuntime().exec("ping -c 1 -W 2 8.8.8.8");
+      java.lang.Process p = Runtime.getRuntime().exec("ping -c 1 -W 2 8.8.8.8");
       BufferedReader r = new BufferedReader(new InputStreamReader(p.getInputStream()));
       String out = "✖";
       for (String l; (l = r.readLine()) != null; )
