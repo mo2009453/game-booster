@@ -1,0 +1,31 @@
+name: Build APK
+on: [push, workflow_dispatch]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Signing key
+        run: |
+          if [ ! -f app/app.keystore ]; then
+            keytool -genkeypair -keystore app/app.keystore -storepass android -keypass android -alias key -keyalg RSA -keysize 2048 -validity 10000 -dname CN=app
+            git config user.name bot
+            git config user.email bot@users.noreply.github.com
+            git add -f app/app.keystore
+            git commit -m keystore
+            git push
+          fi
+      - run: gradle assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: game-booster
+          path: app/build/outputs/apk/debug/app-debug.apk
